@@ -3,6 +3,7 @@ name: Build
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   latex:
@@ -64,3 +65,19 @@ jobs:
           cp ../misisarticle.cls misisarticle.cls
           mkdir -p build
           tectonic -o build example.tex
+
+      - name: Upload template PDF
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-pdf
+          path: build/*.pdf
+          if-no-files-found: error
+
+      - name: Upload example PDF
+        if: always() && steps.fonts.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-pdf
+          path: example/build/*.pdf
+          if-no-files-found: warn
